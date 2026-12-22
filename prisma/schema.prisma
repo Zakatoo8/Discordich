@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Platform {
+  TELEGRAM
+  DISCORD
+}
+enum LinkStatus {
+  PENDING
+  ACTIVE
+  REVOKED
+}
+enum BanScope {
+  BOT_ONLY
+  TELEGRAM_GROUP
+  DISCORD_GUILD
+}
+model User {
+ id String @id @default(cuid())
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ displayName String?
+ links AccountLink[]
+ roles UserRole[]
+ bans Ban[]
+ auditLogs AuditLog[] @relation("AuditTarget")
+ messages ChatMessage[]
+ voiceSessions VoiceSession[]
+ gameActivities GameActivity[]
+}
+model AccountLink {
+  // Verification timestamps are set only after platform-specific proof.
+ id String @id @default(cuid())
+ userId String
+ platform Platform
+ platformId String
+ username String?
+ avatarUrl String?
+ status LinkStatus @default(PENDING)
+ linkedAt DateTime?
+  
+  
+  
+  
+ createdAt DateTime @default(now())
+ user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+ @@unique([platform, platformId])
+ @@unique([userId, platform])
+ @@index([userId])
+}
+model Role {
+ id String @id @default(cuid())
+ key String @unique
+ title String
+ rank Int @default(0)
+ permissions String[]
+ assignments UserRole[]
+}
+model UserRole {
+ id String @id @default(cuid())
+ userId String
+ roleId String
+ platform Platform?
+ assignedBy String?
+ assignedAt DateTime @default(now())
+ user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+ role Role @relation(fields:[roleId], references:[id])
+ @@unique([userId, roleId, platform])
+ @@index([userId, platform])
+}
+model Ban {
+ id String @id @default(cuid())
+ userId String
+ platform Platform
+ scope BanScope
+ guildOrChatId String?
+ reason String
+ createdAt DateTime @default(now())
+ expiresAt DateTime?
+ revokedAt DateTime?
+ createdBy String
+ user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+ @@index([userId, platform, revokedAt])
+}
+model AuditLog {
+ id String @id @default(cuid())
+ actorId String
+ targetId String?
+ action String
+ platform Platform?
+ metadata Json?
+ createdAt DateTime @default(now())
+ target User? @relation("AuditTarget", fields:[targetId], references:[id])
+ @@index([actorId, createdAt])
+ @@index([targetId, createdAt])
+}
+model GuildConfig {
+ id String @id @default(cuid())
+ platform Platform
+ externalId String
+ bridgeEnabled Boolean @default(false)
+ telegramChatId String?
+ discordChannelId String?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@unique([platform, externalId])
+}
+model BridgeMessage {
+ id String @id @default(cuid())
+ sourcePlatform Platform
+ sourceMessageId String
+ targetPlatform Platform
+ targetMessageId String?
+ createdAt DateTime @default(now())
+ @@unique([sourcePlatform, sourceMessageId])
+}
+model ChatMessage {
+ id String @id @default(cuid())
+ userId String?
+ platform Platform
+ externalMessageId String
+ channelId String
+ channelName String?
+ authorName String
+ content String
+ createdAt DateTime
+ user User? @relation(fields:[userId], references:[id], onDelete:SetNull)
+ @@unique([platform, externalMessageId])
+ @@index([createdAt, platform])
+}
+model VoiceEvent {
+ id String @id @default(cuid())
+ userId String?
+ discordUserId String
+ guildId String
+ channelId String?
+ eventType String
+ occurredAt DateTime @default(now())
+}
+model VoiceSession {
+ id String @id @default(cuid())
+ userId String?
+ discordUserId String
+ guildId String
+ channelId String
+ startedAt DateTime
+ endedAt DateTime?
+ durationSeconds Int?
+ user User? @relation(fields:[userId], references:[id], onDelete:SetNull)
+ @@index([discordUserId, startedAt])
+ @@index([guildId, startedAt])
+}
+model DiscordMember {
+  id String @id @default(cuid())
+  discordUserId String
+  guildId String
+  username String
+  displayName String?
+  avatarUrl String?
+  updatedAt DateTime @updatedAt
+  @@unique([discordUserId, guildId])
+  @@index([guildId, displayName])
+}
+model GameActivity {
+ id String @id @default(cuid())
+ userId String?
+ discordUserId String
+ guildId String
+ gameName String
+ startedAt DateTime
+ endedAt DateTime?
+ durationSeconds Int?
+ user User? @relation(fields:[userId], references:[id], onDelete:SetNull)
+ @@index([discordUserId, startedAt])
+}
+
+model TelegramWelcome {
+  chatId String @id
+  messageId Int
+}
