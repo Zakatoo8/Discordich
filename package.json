@@ -1,6 +1,6 @@
 {
   "name":"universal-platform","private":true,"packageManager":"pnpm@10.0.0",
-  "scripts":{"test":"tsx --test apps/api/security.test.ts apps/api/sync.test.ts bridge.test.cjs","dev:api":"pnpm --filter @platform/api dev","dev:telegram":"pnpm --filter @platform/telegram-bot dev","dev:discord":"pnpm --filter @platform/discord-bot dev","dev:web":"pnpm --filter @platform/mini-app dev","dev":"pnpm --parallel dev:api dev:telegram dev:discord dev:web","db:generate":"prisma generate","db:push":"prisma db push","db:seed":"tsx prisma/seed.ts","typecheck":"pnpm -r typecheck","build":"pnpm -r build"},
+  "scripts":{"live":"node preview.cjs","check:live":"node check-preview.cjs","telegram:private":"node apps/telegram-bot/test-bot.mjs","test":"tsx --test apps/api/security.test.ts apps/api/sync.test.ts bridge.test.cjs","dev:api":"pnpm --filter @platform/api dev","dev:telegram":"pnpm --filter @platform/telegram-bot dev","dev:discord":"pnpm --filter @platform/discord-bot dev","dev:web":"pnpm --filter @platform/mini-app dev","dev":"pnpm --parallel dev:api dev:telegram dev:discord dev:web","db:generate":"prisma generate","db:push":"prisma db push","db:seed":"tsx prisma/seed.ts","typecheck":"pnpm -r typecheck","build":"pnpm -r build"},
   "dependencies":{"@prisma/client":"6.19.3"},
    "devDependencies":{"@types/node":"^22.10.0","tsx":"^4.19.2","typescript":"^5.7.2","prisma":"6.19.3"},
    "pnpm":{"onlyBuiltDependencies":["@prisma/client","@prisma/engines","esbuild","prisma"]}
